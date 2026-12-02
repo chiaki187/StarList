@@ -1,68 +1,153 @@
+
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
-    <link rel="stylesheet" href="src/style.css"/>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Star todoList</title>
+    <title>StarList</title>
+    <link rel="stylesheet" href="/src/style.css"/>
   </head>
+
   <body>
-    <h2>Star todoList</h2>
-    <div>
-      <svg id="svg" width="500" height="500"></svg>
+    <div class="app-layout">
+
+      <!-- 左側：サイドバー -->
+      <aside class="sidebar">
+
+        <h1 class="app-title">⭐ StarList</h1>
+
+        <div class="sidebar-section">
+          <h3>MY LISTS</h3>
+
+          <!-- Todoリストの一覧を表示する場所 -->
+          <div id="list-navigation">
+            <!-- 今後、ここにリスト名を追加する -->
+          </div>
+        </div>
+
+        <!-- 新しいリストの作成 -->
+        <div class="sidebar-create">
+          <h3>NEW LIST</h3>
+
+          <form id="list-form">
+
+            <div class="form-group">
+              <label for="form-title">タイトル</label>
+              <input
+                id="form-title"
+                type="text"
+                required
+                autofocus
+                pattern=".*\S.*"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="form-description">内容</label>
+              <textarea
+                id="form-description"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <button type="submit">新規追加</button>
+
+          </form>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button type="button" class="settings-btn">
+            ⚙ 設定
+          </button>
+        </div>
+
+      </aside>
+
+
+      <!-- 中央と右側のメイン領域 -->
+      <main class="main-content">
+
+        <!-- ヘッダー -->
+        <header class="top-header">
+          <div>
+            <h2>My Constellation</h2>
+            <p>小さな努力を星に残そう。</p>
+          </div>
+        </header>
+
+
+        <!-- 星空とタスク一覧 -->
+        <div class="workspace">
+
+          <!-- 中央：星空キャンバス -->
+          <section class="canvas-panel">
+
+            <div class="panel-header">
+              <h2>Constellation</h2>
+            </div>
+
+            <div class="canvas-container">
+              <svg id="svg" width="500" height="500"></svg>
+            </div>
+
+          </section>
+
+
+          <!-- 右側：タスク一覧 -->
+          <aside class="task-panel">
+
+            <div class="panel-header">
+              <h2>Tasks</h2>
+            </div>
+
+            <!-- 既存のListを表示する場所 -->
+            <div id="container"></div>
+
+          </aside>
+
+        </div>
+      </main>
     </div>
 
-    <form id="list-form">
-      <div class ="form-group">
-        <label for="title">タイトル</label>
-        <input 
-          id="form-title"
-          type="text"
-          required
-          autofocus
-          pattern=".*\S+."
-          />
-      </div>
 
-      <div class="form-group">
-        <label for="description">内容</label>
-        <textarea id="form-description" rows="3"></textarea>
-      </div>
-      <button type="submit">新規追加</button>
-    </form>
-
-    <!--カラムのひな型-->
+    <!-- Todoリストのひな型 -->
     <template id="task-list-template">
-      <div class ="tasks">
+      <div class="tasks">
+
         <h2 class="list-title"></h2>
         <p class="list-description"></p>
-        <ul class ="list-color">
+
+        <div class="list-color">
+
           <form class="task-form">
-            <input class="task-form-title"  type="text" placeholder="タイトル" />
+            <input
+              class="task-form-title"
+              type="text"
+              placeholder="タスクを追加..."
+            />
             <button class="task-form-btn" type="submit">＋</button>
           </form>
-          <!--ここにタスクアイテムのli要素を追加していく-->
-          <!--リストの中の追加のフォーム-->
-          <div class="list-container"> </div>
-        </ul>
+
+          <!-- タスクを追加する場所 -->
+          <div class="list-container"></div>
+
+        </div>
       </div>
     </template>
 
-    <!--タスアイテムのひな型-->
-    <template id="task-item-template" draggable="true">
-        <li class="li-todo task-flex">
-            <button class="check-btn">✔</button>
-            <div class="task-title"></div>
-            <button class="delete-btn">✖</button>
-        </li>
-        
-      </template>
-    <!--ホスト要素-->
-    <div id="container"></div>
 
-    
+    <!-- タスクアイテムのひな型 -->
+    <template id="task-item-template">
+      <li class="li-todo task-flex">
+        <button class="check-btn">✔</button>
+        <div class="task-title"></div>
+        <button class="delete-btn">✖</button>
+      </li>
+    </template>
 
 
-    <div id="app"></div> <script type="module" src="/src/main.ts"></script>
+    <div id="app"></div>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

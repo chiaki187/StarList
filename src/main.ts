@@ -28,8 +28,8 @@ class Task  extends UIComponent<HTMLDivElement>{
   x:number;
   y:number;
   status:Status;
-  checkBtn:HTMLFormElement;
-  deleteBtn:HTMLFormElement;
+  checkBtn:HTMLButtonElement;
+  deleteBtn:HTMLButtonElement;
   private onDelete: (task: Task) => void;
 
   constructor(title:string, onDelete:(task:Task)=>void){
@@ -59,7 +59,7 @@ class Task  extends UIComponent<HTMLDivElement>{
   }
 
   public updatePosition(containerRect:DOMRect,rect:DOMRect){
-    if(this.x>=0 && this.x<=containerRect.width-rect.width && this.y>0 && this.y<=containerRect.height-rect.height){
+    if(this.x>=0 && this.x<=containerRect.width-rect.width && this.y>=0 && this.y<=containerRect.height-rect.height){
       this.element.style.left=`${this.x}px`;
       this.element.style.top = `${this.y}px`;
     }
@@ -172,7 +172,9 @@ class List extends UIComponent<HTMLDivElement>{
     this.formTitle.value,
     this.removeTask.bind(this)
   );
-  
+
+   //Listの配列に入れる
+   this.tasks.push(task);
    console.log(this.formTitle.value);
    console.log(this.formTitle.value);
    const ul=this.element.querySelector(".list-container")!;
@@ -207,17 +209,19 @@ class Project{
     this.lists.push(list);
   }
 
-  removeList(listId:string){
-    //this.lists=this.lists.filter(l=>l.id!==listId);
+  removeList(list:List){
+    this.lists=this.lists.filter(item=>item!==list);
   }
 }
 
 class TaskForm{
+  project: Project;
   form:HTMLFormElement;
   formTitle:HTMLInputElement;
   formDescription:HTMLInputElement;
 
-  constructor(){
+  constructor(project: Project){
+    this.project=project;
     this.form=document.querySelector("#list-form")!;
     this.formTitle=document.querySelector("#form-title")!;
     this.formDescription=document.querySelector("#form-description")!;
@@ -238,6 +242,7 @@ class TaskForm{
 
 
     const list=new List(this.formTitle.value,this.formDescription.value);
+    this.project.addList(list);
     const container=document.querySelector("#container");
     container?.insertAdjacentElement("beforeend",list.element);
 
@@ -284,5 +289,5 @@ const MakeStar=():void=>{
 }
 
 MakeStar();
-new Project();
-new TaskForm();
+const project = new Project();
+new TaskForm(project);
