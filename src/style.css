@@ -1,0 +1,208 @@
+/* 全体 */
+body {
+  background-color: rgb(9, 14, 37);
+  margin: 0;
+  padding: 0;
+}
+
+/* コンテナ */
+#container {
+  display: flex;
+  flex-wrap: wrap;
+  width: 90%;
+  margin: 0 auto;
+}
+
+/* フォーム */
+#list-form {
+  display: block;
+  max-width: 600px;
+  padding: 3rem;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1.2rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  background-color: #007acc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  letter-spacing: 0.1rem;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+/* カラム */
+.tasks {
+  /*サイズ変更可能*/
+  min-width: 500px;
+  min-height: 400px;
+  resize: both;        /* 縦横どっちもリサイズ可能 */
+  overflow: auto;      /* これ必須！ */
+  display: flex;
+  flex-direction: column;
+  width: 33.3%;
+  padding: 0rem;
+  margin: 1rem;
+  background-color: rgb(255, 255, 255);
+}
+
+
+.list-color{
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 1rem;
+  margin: 1rem;
+  background-color: rgb(9, 14, 37);
+  border-radius: 4%;
+  box-shadow: 0 4px 12px rgba(40, 62, 170, 0.7);
+}
+
+.list-container{
+  position: relative;
+  flex-direction: flex;
+  flex-grow: 1;
+  background-color: transparent;
+}
+
+.list-title {
+  font-size: 1.5rem;
+  margin-bottom: 0rem;
+  margin-left: 2rem
+}
+.list-description{
+  margin-top: 0rem;
+  margin-bottom: 0rem;
+  margin-left: 2rem
+}
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+}
+
+/* タスクアイテム */
+.li-stop {
+  background-color: #c0ffbd;
+  box-shadow: 1px 5px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.li-todo {
+  background-color: #ffffff;
+  box-shadow: 1px 5px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.li-done {
+  background-color: #a7a7a7;
+  box-shadow: 1px 5px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.task-flex {
+  padding: 0.2rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  display: inline-flex;
+  min-width:150px;
+  position: absolute;
+  cursor: grab;
+  box-shadow: 0 0 24px rgb(111, 130, 230);
+}
+
+/* li:hover {
+  transform: translateX(20px);
+} */
+
+.task-title {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.task-description {
+  margin-top: 0.5rem;
+}
+
+.hidden {
+  display: none;
+}
+
+
+.task-form{
+  width: 300px;
+  padding: 0.2rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-self: center;
+  gap: 1rem;
+  background-color: rgb(61, 77, 158, 0.5);
+  border-radius: 999px; /* ← 完全な丸 */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+}
+.task-form-title {
+  flex-shrink: 0;
+  border: none;
+  flex: 1;
+  min-width: 0; 
+  color:rgb(255,255,255);
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+
+.task-form-btn{
+  border-radius: 999px;
+  background-color: rgb(80, 118, 207,0.5);
+}
+
+.check-btn{
+  border-radius: 999px;
+  padding: 0.2rem 0.4rem;
+  background-color: white;
+  border: none;
+  box-shadow: inset 0 0 0 1px rgb(61, 77, 158);
+  color: #ffffff;;
+  font-size: 0.8rem;
+}
+.delete-btn{
+  border-radius: 999px;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.8rem;
+  margin-left: auto;
+  background: transparent;
+  color: rgb(210, 210, 210);
+}

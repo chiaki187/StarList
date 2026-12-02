@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="src/style.css"/>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star todoList</title>
+  </head>
+  <body>
+    <h2>Star todoList</h2>
+    <div>
+      <svg id="svg" width="500" height="500"></svg>
+    </div>
+
+    <form id="list-form">
+      <div class ="form-group">
+        <label for="title">タイトル</label>
+        <input 
+          id="form-title"
+          type="text"
+          required
+          autofocus
+          pattern=".*\S+."
+          />
+      </div>
+
+      <div class="form-group">
+        <label for="description">内容</label>
+        <textarea id="form-description" rows="3"></textarea>
+      </div>
+      <button type="submit">新規追加</button>
+    </form>
+
+    <!--カラムのひな型-->
+    <template id="task-list-template">
+      <div class ="tasks">
+        <h2 class="list-title"></h2>
+        <p class="list-description"></p>
+        <ul class ="list-color">
+          <form class="task-form">
+            <input class="task-form-title"  type="text" placeholder="タイトル" />
+            <button class="task-form-btn" type="submit">＋</button>
+          </form>
+          <!--ここにタスクアイテムのli要素を追加していく-->
+          <!--リストの中の追加のフォーム-->
+          <div class="list-container"> </div>
+        </ul>
+      </div>
+    </template>
+
+    <!--タスアイテムのひな型-->
+    <template id="task-item-template" draggable="true">
+        <li class="li-todo task-flex">
+            <button class="check-btn">✔</button>
+            <div class="task-title"></div>
+            <button class="delete-btn">✖</button>
+        </li>
+        
+      </template>
+    <!--ホスト要素-->
+    <div id="container"></div>
+
+    
+
+
+    <div id="app"></div> <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
