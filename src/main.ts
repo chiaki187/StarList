@@ -136,19 +136,14 @@ console.log(tasks.length);
 class List extends UIComponent<HTMLDivElement>{
   title:string;
   descrip:string;
-  form:HTMLFormElement;
-  formTitle:HTMLInputElement;
   tasks:Task[];
 
   constructor(title:string,descrip:string){
     super("#task-list-template");
     this.title=title;
     this.descrip=descrip;
-    this.form=this.element.querySelector(".task-form")!;
-    this.formTitle=this.element.querySelector(".task-form-title")!;
     this.tasks=[];
     this.setup();
-    this.event();
   }
   setup(){
     //リストの名前とかを設定
@@ -157,36 +152,22 @@ class List extends UIComponent<HTMLDivElement>{
     this.element.querySelector(".list-description")!.textContent=this.descrip;
   }
 
-  
-  private event(){
-     this.form.addEventListener("submit",this.addTask.bind(this));
-  }
 
 
-
-  addTask(event:Event):void{
-   event.preventDefault();//ブラウザのデフォルトの動き（リロード、別のURLに飛ぶ）停止
-   console.log("dfgiasoui");
+  addTask(title:string):void{
    //確認用の処理
    const task=new Task(
-    this.formTitle.value,
+    title,
     this.removeTask.bind(this)
   );
 
    //Listの配列に入れる
    this.tasks.push(task);
-   console.log(this.formTitle.value);
-   console.log(this.formTitle.value);
+   
+   //画面に追加する
    const ul=this.element.querySelector(".list-container")!;
    ul.appendChild(task.element);
-
-   //フォームの内容を消すよ
-   this.clearInputs();
   }
-  private clearInputs():void{
-       this.formTitle.value="";
-  }
-
 
   removeTask(task:Task):void{
     console.log("taskを削除しますよ");
@@ -200,13 +181,19 @@ class List extends UIComponent<HTMLDivElement>{
 
 class Project{
   lists:List[];
+  selectedList:List |null;
 
   constructor(){
     this.lists=[];
+    this.selectedList=null;
   }
 
   addList(list:List){
     this.lists.push(list);
+
+    if(this.selectedList===null){
+      this.selectedList=list;
+    }
   }
 
   removeList(list:List){
@@ -214,49 +201,119 @@ class Project{
   }
 }
 
-class TaskForm{
+
+class ListForm {
+    project: Project;
+    form: HTMLFormElement;
+    formTitle: HTMLInputElement;
+    formDescription: HTMLInputElement;
+    listMenu: HTMLUListElement;
+
+    constructor(project: Project) {
+      this.project = project;
+      this.form = document.querySelector("#list-form")!;
+      this.formTitle = document.querySelector("#form-title")!;
+      this.formDescription = document.querySelector("#form-description")!;
+      this.listMenu = document.querySelector("#list-menu")!;
+
+      this.event();
+    }
+
+    private event(): void {
+      this.form.addEventListener("submit", this.submit.bind(this));
+    }
+
+    private submit(event: Event): void {
+      event.preventDefault();
+
+      const list = new List(
+        this.formTitle.value,
+        this.formDescription.value
+      );
+
+      this.project.addList(list);
+      this.addListMenu(list);
+      this.selectList(list);
+      
+      this.clearInputs();
+    }
+
+    private selectList(list: List): void {
+      this.project.selectedList = list;
+
+      // すべてのListからactiveを外す
+      const items = this.listMenu.querySelectorAll("li");
+      items.forEach(item => {
+        item.classList.remove("active");
+      });
+
+      // 選択したListにactiveを付ける
+      const selectedItem = Array.from(items).find(
+        item => item.textContent === list.title
+      );
+
+      selectedItem?.classList.add("active");
+
+      const container = document.querySelector("#container")!;
+      container.innerHTML = "";
+      container.appendChild(list.element);
+    }
+
+    private addListMenu(list: List): void {
+      console.log("addListMenuが呼ばれた:", list.title);
+
+      const item = document.createElement("li");
+      item.textContent = list.title;
+
+      item.addEventListener("click", () => {
+        console.log("クリックされた:", list.title);
+        this.selectList(list);
+        console.log("選択中のList:", this.project.selectedList);
+      });
+
+      this.listMenu.appendChild(item);
+    }
+
+    private clearInputs(): void {
+      this.formTitle.value = "";
+      this.formDescription.value = "";
+    }
+  }
+
+
+
+class TaskForm {
   project: Project;
-  form:HTMLFormElement;
-  formTitle:HTMLInputElement;
-  formDescription:HTMLInputElement;
+  form: HTMLFormElement;
+  formTitle: HTMLInputElement;
 
-  constructor(project: Project){
-    this.project=project;
-    this.form=document.querySelector("#list-form")!;
-    this.formTitle=document.querySelector("#form-title")!;
-    this.formDescription=document.querySelector("#form-description")!;
-  
-    this.event();
-  }
-  private event(){
-     this.form.addEventListener("submit",this.submit.bind(this));
+  constructor(project: Project) {
+    this.project = project;
+    this.form = document.querySelector(".task-form")!;
+    this.formTitle = document.querySelector(".task-form-title")!;
+    this.event(); // 追加
   }
 
-  private submit(event:Event){
-    console.log("送信ボタンが押されたよ");
-    event.preventDefault();//ブラウザのデフォルトの動き（リロード、別のURLに飛ぶ）停止
-
-    //確認用の処理
-    console.log(this.formTitle.value);
-    console.log(this.formDescription.value);
-
-
-    const list=new List(this.formTitle.value,this.formDescription.value);
-    this.project.addList(list);
-    const container=document.querySelector("#container");
-    container?.insertAdjacentElement("beforeend",list.element);
-
-    //フォームをクリア
-    this.clearInputs();
+  private event(): void {
+    this.form.addEventListener("submit", this.submit.bind(this));
   }
 
- 
+  private submit(event: Event): void {
+    event.preventDefault();
 
-  private clearInputs():void{
-       this.formTitle.value="";
-       this.formDescription.value="";
+    const selectedList = this.project.selectedList;
+
+    if (selectedList === null) {
+      return;
+    }
+
+    selectedList.addTask(this.formTitle.value);
+    this.formTitle.value = "";
   }
 }
+
+
+
 
 //星の形を作る
 const MakeStar=():void=>{
@@ -290,4 +347,5 @@ const MakeStar=():void=>{
 
 MakeStar();
 const project = new Project();
+new ListForm(project);
 new TaskForm(project);

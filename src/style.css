@@ -10,11 +10,15 @@ h1, h2, h3 {
   color: white;
 }
 
+.white{
+  color: white;
+}
+
 /* コンテナ */
 #container {
   display: flex;
   flex-wrap: wrap;
-  width: 90%;
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -22,7 +26,7 @@ h1, h2, h3 {
 #list-form {
   display: block;
   max-width: 600px;
-  padding: 3rem;
+  padding: 1rem;
   margin: 0 auto;
 }
 
@@ -63,19 +67,15 @@ button:hover {
 
 /* カラム */
 .tasks {
-  /*サイズ変更可能*/
-  min-width: 500px;
+  width: 100%;
   min-height: 400px;
-  resize: both;        /* 縦横どっちもリサイズ可能 */
-  overflow: auto;      /* これ必須！ */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 33.3%;
-  padding: 0rem;
-  margin: 1rem;
-  background-color: rgb(255, 255, 255);
+  padding: 1rem;
+  margin: 0;
+  background-color: rgb(0, 0, 0);
 }
-
 
 .list-color{
   display: flex;
@@ -92,6 +92,8 @@ button:hover {
   position: relative;
   flex-direction: flex;
   flex-grow: 1;
+  width: 500px;
+  height: 500px;
   background-color: transparent;
 }
 
@@ -165,7 +167,6 @@ ul {
 
 
 .task-form{
-  width: 300px;
   padding: 0.2rem;
   padding-left: 0.5rem;
   padding-right: 0.5rem;
@@ -220,7 +221,7 @@ ul {
 
 /* 左側：サイドバー */
 .sidebar {
-  width: 240px;
+  width: 220px;
   flex-shrink: 0;
   background-color: rgb(15, 23, 55);
   padding: 1rem;
@@ -231,6 +232,32 @@ ul {
 .main-content {
   background-color: rgb(123, 140, 209);
   flex: 1;
-  padding: 2rem;
   min-width: 0;
+}
+/* 右側：タスク操作パネル */
+.task-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background-color: rgb(25, 35, 70);
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+
+#list-menu li {
+  list-style: none;
+  padding: 10px;
+  margin: 5px 0;
+  cursor: pointer;
+  color: rgb(0, 0, 0);
+  transition: background-color 0.2s;
+}
+
+#list-menu li:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+#list-menu li.active {
+  background-color: rgb(65, 90, 150);
+  font-weight: bold;
 }
