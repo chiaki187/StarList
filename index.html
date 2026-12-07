@@ -8,14 +8,17 @@
   </head>
   <body>
 
+    <header class="app-header">
+      <h1>★ StarList</h1>
+    </header>
+
     <div class="app-layout">
       <!-- 左側：サイドバー -->
       <aside class="sidebar">
-
-        <h2>⭐ StarList</h2>
+        <div class="subheading">プロジェクト作成</div>
         <form id="list-form">
           <div class ="form-group">
-            <label for="title" class="white">タイトル</label>
+            <label for="form-title" class="white">タイトル</label>
             <input 
               id="form-title"
               type="text"
@@ -26,7 +29,7 @@
           </div>
 
           <div class="form-group">
-            <label for="description" class="white">内容</label>
+            <label for="form-description" class="white">内容</label>
             <textarea id="form-description" rows="3"></textarea>
           </div>
           <button type="submit">新規追加</button>
