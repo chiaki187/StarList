@@ -202,83 +202,86 @@ class Project{
 }
 
 
+
 class ListForm {
-    project: Project;
-    form: HTMLFormElement;
-    formTitle: HTMLInputElement;
-    formDescription: HTMLInputElement;
-    listMenu: HTMLUListElement;
+  project: Project;
+  form: HTMLFormElement;
+  formTitle: HTMLInputElement;
+  formDescription: HTMLTextAreaElement;
+  listMenu: HTMLUListElement;
+  showFormBtn: HTMLButtonElement;
 
-    constructor(project: Project) {
-      this.project = project;
-      this.form = document.querySelector("#list-form")!;
-      this.formTitle = document.querySelector("#form-title")!;
-      this.formDescription = document.querySelector("#form-description")!;
-      this.listMenu = document.querySelector("#list-menu")!;
+  constructor(project: Project) {
+    this.project = project;
+    this.form = document.querySelector("#list-form")!;
+    this.formTitle = document.querySelector("#form-title")!;
+    this.formDescription = document.querySelector("#form-description")!;
+    this.listMenu = document.querySelector("#list-menu")!;
+    this.showFormBtn = document.querySelector("#show-list-form")!;
 
-      this.event();
-    }
-
-    private event(): void {
-      this.form.addEventListener("submit", this.submit.bind(this));
-    }
-
-    private submit(event: Event): void {
-      event.preventDefault();
-
-      const list = new List(
-        this.formTitle.value,
-        this.formDescription.value
-      );
-
-      this.project.addList(list);
-      this.addListMenu(list);
-      this.selectList(list);
-      
-      this.clearInputs();
-    }
-
-    private selectList(list: List): void {
-      this.project.selectedList = list;
-
-      // すべてのListからactiveを外す
-      const items = this.listMenu.querySelectorAll("li");
-      items.forEach(item => {
-        item.classList.remove("active");
-      });
-
-      // 選択したListにactiveを付ける
-      const selectedItem = Array.from(items).find(
-        item => item.textContent === list.title
-      );
-
-      selectedItem?.classList.add("active");
-
-      const container = document.querySelector("#container")!;
-      container.innerHTML = "";
-      container.appendChild(list.element);
-    }
-
-    private addListMenu(list: List): void {
-      console.log("addListMenuが呼ばれた:", list.title);
-
-      const item = document.createElement("li");
-      item.textContent = list.title;
-
-      item.addEventListener("click", () => {
-        console.log("クリックされた:", list.title);
-        this.selectList(list);
-        console.log("選択中のList:", this.project.selectedList);
-      });
-
-      this.listMenu.appendChild(item);
-    }
-
-    private clearInputs(): void {
-      this.formTitle.value = "";
-      this.formDescription.value = "";
-    }
+    this.event();
   }
+
+  private event(): void {
+    this.form.addEventListener("submit", this.submit.bind(this));
+
+    this.showFormBtn.addEventListener("click", () => {
+      this.form.classList.toggle("hidden");
+    });
+  }
+
+  private submit(event: Event): void {
+    event.preventDefault();
+
+    const list = new List(
+      this.formTitle.value,
+      this.formDescription.value
+    );
+
+    this.project.addList(list);
+    this.addListMenu(list);
+    this.selectList(list);
+
+    this.clearInputs();
+    this.form.classList.add("hidden");
+  }
+
+  private selectList(list: List): void {
+    this.project.selectedList = list;
+
+    const items = this.listMenu.querySelectorAll("li");
+    items.forEach(item => {
+      item.classList.remove("active");
+    });
+
+    const selectedItem = Array.from(items).find(
+      item => item.textContent === list.title
+    );
+
+    selectedItem?.classList.add("active");
+
+    const container = document.querySelector("#container")!;
+    container.innerHTML = "";
+    container.appendChild(list.element);
+  }
+
+  private addListMenu(list: List): void {
+    const item = document.createElement("li");
+    item.textContent = list.title;
+
+    item.addEventListener("click", () => {
+      this.selectList(list);
+    });
+
+    this.listMenu.appendChild(item);
+  }
+
+  private clearInputs(): void {
+    this.formTitle.value = "";
+    this.formDescription.value = "";
+  }
+}
+
 
 
 
