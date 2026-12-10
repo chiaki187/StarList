@@ -101,8 +101,10 @@
     <!--タスアイテムのひな型-->
     <template id="task-item-template" draggable="true">
         <li class="li-todo task-flex">
-            <button class="check-btn">✔</button>
+            <!-- 星の表示 -->
+            <span class="task-star"></span>
             <div class="task-title"></div>
+            <button class="check-btn">✓</button>
             <button class="delete-btn">✖</button>
         </li>
         
