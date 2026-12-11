@@ -269,6 +269,45 @@ button:active {
   margin-left: auto;
 }
 
+
+/* タイトル・説明・ボタン */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+
+  padding-bottom: 1rem;
+  margin: 0 1.5rem 1rem;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* タイトルと説明 */
+.list-info {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 星をつなぐボタン */
+.connect-mode-btn {
+  margin-right: 1rem;
+  padding: 0.6rem 1rem;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #797979;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+
+.connect-mode-btn:hover {
+  color:#ffffff;
+  background: rgba(50, 50, 50, 0.1);
+  border-color: #ffffff;
+}
+
 /* =========================
    タスク一覧
 ========================= */
