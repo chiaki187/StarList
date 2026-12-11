@@ -162,9 +162,14 @@ class Task  extends UIComponent<HTMLDivElement>{
 
 
   private check(){
-    this.status="done";
+    if(this.status==="todo"){
+      this.status="done";
+    }else{
+      this.status="todo";
+    }
+    
     const tasks = document.querySelectorAll<HTMLElement>(".task-flex");
-console.log(tasks.length);
+    console.log(tasks.length);
     this.moveStatus();
   }
   private delete(){
