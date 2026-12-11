@@ -30,6 +30,7 @@ class Task  extends UIComponent<HTMLDivElement>{
   status:Status;
   checkBtn:HTMLButtonElement;
   deleteBtn:HTMLButtonElement;
+  taskMenu: HTMLDivElement;
   private onDelete: (task: Task) => void;
 
   constructor(title:string, onDelete:(task:Task)=>void){
@@ -40,11 +41,25 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.y=0;
     this.checkBtn=this.element.querySelector(".check-btn")!;
     this.deleteBtn=this.element.querySelector(".delete-btn")!;
+    this.taskMenu=this.element.querySelector(".task-menu")!;
     this.onDelete=onDelete;
     this.setup();
     this.event();
 
     this.setupPointerDrag();
+
+    // 画面のどこかをクリックしたとき
+    document.addEventListener("pointerdown", (e: PointerEvent) => {
+      const target = e.target as HTMLElement;
+
+      // タスクの上をクリックした場合は何もしない
+      if (target.closest(".task-flex")) return;
+
+      // タスク以外ならすべてのメニューを閉じる
+      document.querySelectorAll(".task-menu").forEach(menu => {
+        menu.classList.add("hidden");
+      });
+    });
   }
 
   setup(){
@@ -72,26 +87,71 @@ class Task  extends UIComponent<HTMLDivElement>{
     let offsetY = 0;
 
     this.element.addEventListener("pointerdown", (e: PointerEvent) => {
+
+
+      // 左クリック以外は無視
+      if (e.button !== 0) return;
+
+      // 操作メニュー内を押した場合は無視
+      const target = e.target as HTMLElement;
+      if (target.closest(".task-menu")) return;
+
       const rect = this.element.getBoundingClientRect();
+
+      // 最初に押した位置を記録
+      const startX = e.clientX;
+      const startY = e.clientY;
 
       offsetX = e.clientX - rect.left;
       offsetY = e.clientY - rect.top;
 
+      let isDragging = false;
+
       const onMove = (e: PointerEvent,) => {
-            const container= this.element.parentElement!;
-            const containerRect = container.getBoundingClientRect();
+            // 移動距離を計算
+            const distance = Math.hypot(
+              e.clientX - startX,
+              e.clientY - startY
+            );
 
-            this.x = e.clientX - containerRect.left - offsetX;
-            this.y = e.clientY - containerRect.top - offsetY;
+            // 5px以上動いたらドラッグと判定
+            if (!isDragging && distance > 5) {
+              isDragging = true;
+              this.element.style.cursor = "grabbing";
+            }
 
-            console.log("moving!!");
-            this.updatePosition(containerRect,rect);
+            // ドラッグ中だけ位置を更新
+            if (isDragging) {
+              const container= this.element.parentElement!;
+              const containerRect = container.getBoundingClientRect();
+
+              this.x = e.clientX - containerRect.left - offsetX;
+              this.y = e.clientY - containerRect.top - offsetY;
+
+              console.log("moving!!");
+              this.updatePosition(containerRect,rect);
+            }    
       };
 
       const onUp = () => {
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
         console.log("stop move!!");
+
+        // ドラッグしていなければクリックと判定
+        if (!isDragging) {
+          const isOpen=!this.taskMenu.classList.contains("hidden");
+        
+          // いったんメニューを閉じる
+          document.querySelectorAll(".task-menu").forEach(menu => {
+            menu.classList.add("hidden");
+          });
+
+          // 閉じていた場合だけ開く
+          if (!isOpen) {
+            this.taskMenu.classList.remove("hidden");
+          }
+        }
       };
 
       document.addEventListener("pointermove", onMove);

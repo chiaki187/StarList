@@ -257,9 +257,6 @@ button:active {
 
 /* 完了ボタン */
 .check-btn {
-  border: none;
-  background: none;
-  color: #75BDEB;
   font-size: 18px;
   padding: 0;
   cursor: pointer;
@@ -360,6 +357,51 @@ ul {
   margin-top: 0.5rem;
   color: var(--text-sub);
   font-size: 0.8rem;
+}
+
+
+/* 操作メニュー */
+.task-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #172633;
+  border: 1px solid rgba(139, 220, 255, 0.3);
+  border-radius: 8px;
+  z-index: 10;
+}
+
+/* メニューを隠す */
+.task-menu.hidden {
+  display: none;
+}
+
+/* メニュー内のボタン */
+.task-menu button {
+  border: none;
+  background: none;
+  color: #D5E8F2;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+
+/* ホバー時 */
+.task-menu button:hover {
+  color: #8BDcff;
+  text-shadow: 0 0 8px rgba(139, 220, 255, 0.7);
+}
+
+/* 削除ボタン */
+.task-menu .delete-btn:hover {
+  color: #E88B91;
+  text-shadow: 0 0 8px rgba(232, 139, 145, 0.6);
 }
 
 .subheading {
