@@ -32,8 +32,15 @@ class Task  extends UIComponent<HTMLDivElement>{
   deleteBtn:HTMLButtonElement;
   taskMenu: HTMLDivElement;
   private onDelete: (task: Task) => void;
+  private isConnectMode: () => boolean;
+  private onTaskClick: (task: Task) => void;
 
-  constructor(title:string, onDelete:(task:Task)=>void){
+  constructor(
+    title: string,
+    onDelete: (task: Task) => void,
+    isConnectMode: () => boolean,
+    onTaskClick: (task: Task) => void
+  ) {
     super("#task-item-template");
     this.title=title;
     this.status="todo";
@@ -45,6 +52,8 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.onDelete=onDelete;
     this.setup();
     this.event();
+    this.isConnectMode = isConnectMode;
+    this.onTaskClick = onTaskClick;
 
     this.setupPointerDrag();
 
@@ -140,8 +149,22 @@ class Task  extends UIComponent<HTMLDivElement>{
 
         // ドラッグしていなければクリックと判定
         if (!isDragging) {
-          const isOpen=!this.taskMenu.classList.contains("hidden");
-        
+          console.log("Taskが認識しているモード:", this.isConnectMode());
+          // 接続モードの場合
+          if (this.isConnectMode()) {
+            // タスクメニューをすべて閉じる
+            document.querySelectorAll(".task-menu").forEach(menu => {
+              menu.classList.add("hidden");
+            });
+
+            // Listにクリックを通知
+            this.onTaskClick(this);
+            return;
+          }
+
+          // 通常モードの場合
+          const isOpen = !this.taskMenu.classList.contains("hidden");
+
           // いったんメニューを閉じる
           document.querySelectorAll(".task-menu").forEach(menu => {
             menu.classList.add("hidden");
@@ -167,7 +190,7 @@ class Task  extends UIComponent<HTMLDivElement>{
     }else{
       this.status="todo";
     }
-    
+
     this.checkBtn.textContent =
     this.status === "done" ? "↶" : "✓";
 
@@ -202,6 +225,8 @@ class Task  extends UIComponent<HTMLDivElement>{
 }
 
 class List extends UIComponent<HTMLDivElement>{
+  private selectedTask: Task | null = null;
+  private isConnectMode: boolean = false;
   title:string;
   descrip:string;
   tasks:Task[];
@@ -218,16 +243,67 @@ class List extends UIComponent<HTMLDivElement>{
     this.element.querySelector(".list-title")!.textContent=this.title;
     this.element.querySelector(".list-title")!.id=this.title;
     this.element.querySelector(".list-description")!.textContent=this.descrip;
+    const connectBtn = this.element.querySelector(".connect-mode-btn")!;
+
+    connectBtn.addEventListener("click", () => {
+      this.isConnectMode = !this.isConnectMode;
+      console.log("接続モード:", this.isConnectMode);
+      this.element.classList.toggle("connect-mode", this.isConnectMode);
+
+      connectBtn.textContent = this.isConnectMode
+        ? "✧ 戻る"
+        : "✧ 星をつなぐ";
+    });
+
+    // 星以外の場所をクリックしたら選択を解除
+    this.element.addEventListener("click", (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      // タスクや接続モードボタンのクリックでは解除しない
+      if (
+        target.closest(".task-flex") ||
+        target.closest(".connect-mode-btn")
+      ) {
+        return;
+      }
+
+      this.clearSelectedTask();
+    });
+  }
+
+  private selectTask(task: Task): void {
+    console.log("selectTaskが呼ばれたよ！");
+    // 同じ星をもう一度クリックしたら選択解除
+    if (this.selectedTask === task) {
+      task.element.classList.remove("selected-star");
+      this.selectedTask = null;
+      return;
+    }
+    
+
+    // 前に選択していた星の選択を解除
+    this.selectedTask?.element.classList.remove("selected-star");
+
+    // 新しい星を選択
+    this.selectedTask = task;
+    task.element.classList.add("selected-star");
+  }
+
+  private clearSelectedTask(): void {
+    this.selectedTask?.element.classList.remove("selected-star");
+    this.selectedTask = null;
   }
 
 
 
   addTask(title:string):void{
    //確認用の処理
-   const task=new Task(
-    title,
-    this.removeTask.bind(this)
-  );
+    const task = new Task(
+      title,
+      this.removeTask.bind(this),
+      () => this.isConnectMode,
+      this.selectTask.bind(this)
+    );
 
    //Listの配列に入れる
    this.tasks.push(task);
@@ -412,7 +488,6 @@ const MakeStar=():void=>{
   el.setAttribute("stroke-width", "2");
   el.setAttribute("fill", "#ffffdb");
   svg.appendChild(el);
-  console.log(svg);
 
 }
 

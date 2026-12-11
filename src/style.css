@@ -690,3 +690,60 @@ ul {
   font-size: 0.85rem;
   font-weight: 500;
 }
+
+
+
+
+
+
+/* 星をつなぐモード */
+.tasks {
+  transition: background-color 0.3s ease;
+}
+
+.tasks.connect-mode {
+  background-color: #08111c;
+}
+
+/* 未選択の星とタスク名を暗くする */
+.tasks.connect-mode .task-star,
+.tasks.connect-mode .task-title {
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+}
+
+/* 選択された星だけ明るさを元に戻す */
+.tasks.connect-mode .selected-star .task-star,
+.tasks.connect-mode .selected-star .task-title {
+  opacity: 1;
+}
+
+/* 接続モード中のボタン */
+.connect-mode-btn {
+  transition: 0.3s ease;
+}
+
+.tasks.connect-mode .connect-mode-btn {
+  background-color: rgba(130, 150, 220, 0.15);
+  border-color: #aab9e8;
+  color: #dce5ff;
+}
+
+/* 接続元として選択された星 */
+.tasks.connect-mode .selected-star.li-todo .task-star::before {
+  filter:
+    drop-shadow(0 0 3px rgba(80, 190, 255, 0.7))
+    drop-shadow(0 0 7px rgba(80, 190, 255, 0.4))
+    drop-shadow(0 0 5px #ffffff)
+    drop-shadow(0 0 12px #a9c7ff);
+}
+
+/* 星の外側に円形のリングを表示 */
+.tasks.connect-mode .selected-star .task-star {
+  outline: 1px solid rgba(190, 215, 255, 0.9);
+  outline-offset: 7px;
+  border-radius: 50%;
+  filter:
+    drop-shadow(0 0 5px #ffffff)
+    drop-shadow(0 0 12px #a9c7ff);
+}
