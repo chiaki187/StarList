@@ -168,6 +168,9 @@ class Task  extends UIComponent<HTMLDivElement>{
       this.status="todo";
     }
     
+    this.checkBtn.textContent =
+    this.status === "done" ? "↶" : "✓";
+
     const tasks = document.querySelectorAll<HTMLElement>(".task-flex");
     console.log(tasks.length);
     this.moveStatus();

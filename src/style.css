@@ -306,54 +306,90 @@ ul {
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+/* 星の共通設定 */
 .task-star {
   display: inline-block;
   margin: 1rem;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+}
 
-  /* 丸自体の色 */
-  background: radial-gradient(
-    circle,
-    #ffffff 80%,
-    #a2e3ff 85%,
-    #8bdcff 90%,
-    #399bd5 100%
+/* 未完了：輪郭だけの四芒星 */
+.li-todo .task-star::before {
+  content: "";
+  display: block;
+  
+  width: 100%;
+  height: 100%;
+
+  /* 外側の星 */
+  background: #b8eaff;
+
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
   );
 
-  /* 周囲の光 */
-  box-shadow:
-    0 0 3px 1px rgba(80, 190, 255, 0.5),
-    0 0 7px 2px rgba(80, 190, 255, 0.5),
-    0 0 17px 4px rgba(50, 150, 255, 0.25);
+  filter:
+    drop-shadow(0 0 3px rgba(80, 190, 255, 0.7))
+    drop-shadow(0 0 7px rgba(80, 190, 255, 0.4));
+}
+
+/* 未完了の星の内側を黒く抜く */
+.li-todo .task-star::after {
+  content: "";
+  display: block;
+  position: relative;
+  width: 65%;
+  height: 65%;
+  margin: -82.5% auto 0;
+
+  background: #080F20;
+
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
 }
 
 .task-flex:hover {
   transform: scale(1.03);
 }
 
-/* 未達成・停止状態 */
-.task-flex:not(.li-done):hover .task-star {
-  box-shadow:
-    0 0 6px 3px rgba(80, 190, 255, 0.7),
-    0 0 16px 7px rgba(50, 150, 255, 0.4);
+/* 未達成・停止状態：ホバー時 */
+.task-flex:hover .task-star {
+  filter:
+    drop-shadow(0 0 4px rgba(80, 197, 255, 0.9))
+    drop-shadow(0 0 18px rgba(80, 190, 255, 0.7))
+    drop-shadow(0 0 24px rgba(50, 150, 255, 0.5));
 }
 
 /* 完了状態 */
 .li-done:hover .task-star {
   filter:
-    drop-shadow(0 0 4px rgba(80, 190, 255, 0.9))
-    drop-shadow(0 0 10px rgba(80, 190, 255, 0.7))
-    drop-shadow(0 0 18px rgba(50, 150, 255, 0.5));
+    drop-shadow(0 0 5px rgba(179, 230, 255, 0.9))
+    drop-shadow(0 0 14px rgba(80, 197, 255, 0.9))
+    drop-shadow(0 0 28px rgba(80, 190, 255, 0.7))
+    drop-shadow(0 0 34px rgba(50, 150, 255, 0.5));
 }
 
 
 
 /* 完了：四芒星 */
 .li-done .task-star {
-  width: 50px;
-  height: 50px;
   display: inline-block;
   border-radius: 0;
   background: transparent;
@@ -361,9 +397,9 @@ ul {
 
   /* 周囲の光 */
   filter:
-    drop-shadow(0 0 3px rgba(80, 190, 255, 0.8))
-    drop-shadow(0 0 8px rgba(80, 190, 255, 0.6))
-    drop-shadow(0 0 15px rgba(50, 150, 255, 0.4));
+    drop-shadow(0 0 6px rgba(80, 190, 255, 0.8))
+    drop-shadow(0 0 10px rgba(80, 190, 255, 0.6))
+    drop-shadow(0 0 20px rgba(50, 150, 255, 0.4));
 }
 
 /* 四芒星そのもの */
@@ -390,6 +426,17 @@ ul {
 .task-title {
   color: rgb(255, 255, 255);
   font-size: 14px;
+}
+
+/* 完了時はタスク名を隠す */
+.li-done .task-title {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* 完了した星にホバーしたら表示 */
+.li-done:hover .task-title {
+  opacity: 1;
 }
 
 
