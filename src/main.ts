@@ -530,9 +530,27 @@ class List extends UIComponent<HTMLDivElement>{
   }
 
   removeTask(task:Task):void{
-    console.log("taskを削除しますよ");
-    this.tasks=this.tasks.filter(t=>t!==task);//データ削除
-    task.element.remove();                    //見た目削除
+    // 削除する星に関係する接続をすべて削除
+    this.connections=this.connections.filter(
+      connection =>
+        connection.from!==task&&
+      connection.to!==task
+    );
+
+    // 削除する星が選択中の接続元なら解除
+    if (this.selectedTask === task) {
+      this.clearSelectedTask();
+    }
+
+
+    // タスクのデータを削除
+    this.tasks = this.tasks.filter(t => t !== task);
+
+    // 画面から星を削除
+    task.element.remove();
+
+    // 残った接続線を描き直す
+    this.drawConnections();                  //見た目削除
   }
 
 
