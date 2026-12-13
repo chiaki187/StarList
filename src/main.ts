@@ -34,12 +34,14 @@ class Task  extends UIComponent<HTMLDivElement>{
   private onDelete: (task: Task) => void;
   private isConnectMode: () => boolean;
   private onTaskClick: (task: Task) => void;
+  private onPositionChange: () => void;
 
   constructor(
     title: string,
     onDelete: (task: Task) => void,
     isConnectMode: () => boolean,
-    onTaskClick: (task: Task) => void
+    onTaskClick: (task: Task) => void,
+    onPositionChange: () => void
   ) {
     super("#task-item-template");
     this.title=title;
@@ -54,8 +56,9 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.event();
     this.isConnectMode = isConnectMode;
     this.onTaskClick = onTaskClick;
-
     this.setupPointerDrag();
+    this.onPositionChange = onPositionChange;
+    
 
     // 画面のどこかをクリックしたとき
     document.addEventListener("pointerdown", (e: PointerEvent) => {
@@ -86,6 +89,9 @@ class Task  extends UIComponent<HTMLDivElement>{
     if(this.x>=0 && this.x<=containerRect.width-rect.width && this.y>=0 && this.y<=containerRect.height-rect.height){
       this.element.style.left=`${this.x}px`;
       this.element.style.top = `${this.y}px`;
+
+      // 星の位置が変わったことをListに知らせる
+      this.onPositionChange();
     }
   }
 
@@ -117,6 +123,7 @@ class Task  extends UIComponent<HTMLDivElement>{
       let isDragging = false;
 
       const onMove = (e: PointerEvent,) => {
+             if (this.isConnectMode()) return;
             // 移動距離を計算
             const distance = Math.hypot(
               e.clientX - startX,
@@ -227,6 +234,9 @@ class Task  extends UIComponent<HTMLDivElement>{
 class List extends UIComponent<HTMLDivElement>{
   private selectedTask: Task | null = null;
   private isConnectMode: boolean = false;
+  private svg: SVGSVGElement | null = null;
+  private selectedConnection: { from: Task; to: Task } | null = null;
+  private connections: { from: Task; to: Task }[] = [];
   title:string;
   descrip:string;
   tasks:Task[];
@@ -244,6 +254,29 @@ class List extends UIComponent<HTMLDivElement>{
     this.element.querySelector(".list-title")!.id=this.title;
     this.element.querySelector(".list-description")!.textContent=this.descrip;
     const connectBtn = this.element.querySelector(".connect-mode-btn")!;
+
+    // タスクを配置する領域を取得
+    const container = this.element.querySelector(".list-container")!;
+
+
+    // 接続線を描画するSVG
+    this.svg = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
+
+    this.svg.style.position = "absolute";
+    this.svg.style.width = "100%";
+    this.svg.style.height = "100%";
+    this.svg.style.top = "0";
+    this.svg.style.left = "0";
+    this.svg.style.overflow = "visible";
+    this.svg.style.pointerEvents = "auto";
+    this.svg.style.zIndex = "0";
+    
+
+    container.appendChild(this.svg);
+
 
     connectBtn.addEventListener("click", () => {
       this.isConnectMode = !this.isConnectMode;
@@ -273,20 +306,129 @@ class List extends UIComponent<HTMLDivElement>{
 
   private selectTask(task: Task): void {
     console.log("selectTaskが呼ばれたよ！");
-    // 同じ星をもう一度クリックしたら選択解除
-    if (this.selectedTask === task) {
-      task.element.classList.remove("selected-star");
-      this.selectedTask = null;
+
+    // まだ接続元がない場合
+    if (this.selectedTask === null) {
+      this.selectedTask = task;
+      task.element.classList.add("selected-star");
       return;
     }
-    
 
-    // 前に選択していた星の選択を解除
-    this.selectedTask?.element.classList.remove("selected-star");
+    // 同じ星をクリックした場合は選択解除
+    if (this.selectedTask === task) {
+      this.clearSelectedTask();
+      return;
+    }
 
-    // 新しい星を選択
-    this.selectedTask = task;
-    task.element.classList.add("selected-star");
+    // 2つの星を接続
+    const from = this.selectedTask;
+    const to = task;
+
+    // すでに接続されているか確認
+    const existingIndex = this.connections.findIndex(connection =>
+      (connection.from === from && connection.to === to) ||
+      (connection.from === to && connection.to === from)
+    );
+
+    if (existingIndex !== -1) {
+      // 既存の線があれば削除
+      this.connections.splice(existingIndex, 1);
+    } else {
+      // 既存の線がなければ追加
+      this.connections.push({ from, to });
+    }
+
+    // 線を描き直す（追加・削除どちらの場合も実行）
+    this.drawConnections();
+
+
+    // 前の選択状態を解除
+    from.element.classList.remove("selected-star");
+
+    // 2つ目の星を次の接続元にする
+    this.selectedTask = to;
+    to.element.classList.add("selected-star");
+  }
+
+  //線を描画する
+  private drawConnections(): void {
+    if (!this.svg) return;
+
+    // 古い線をいったん消す
+    this.svg.innerHTML = "";
+
+    for (const connection of this.connections) {
+      const fromRect = connection.from.element.getBoundingClientRect();
+      const toRect = connection.to.element.getBoundingClientRect();
+      const containerRect = this.svg.getBoundingClientRect();
+
+      // 星の中心座標
+      const x1 = fromRect.left + toRect.width / 2 - containerRect.left;
+      const y1 = fromRect.top + fromRect.height / 2 - containerRect.top;
+
+      const x2 = toRect.left + toRect.width / 2- containerRect.left;
+      const y2 = toRect.top + toRect.height / 2 - containerRect.top;
+
+      //星の方向を決める
+      const dx=x2-x1;
+      const dy=y2-y1;
+      const distance=Math.hypot(dx, dy);
+
+      const offset=25;
+      const unitX=dx/distance;
+      const unitY=dy/distance;
+
+      const startX = x1 + unitX * offset;
+      const startY = y1 + unitY * offset;
+
+      const endX = x2 - unitX * offset;
+      const endY = y2 - unitY * offset;
+
+
+      const line = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+      );
+
+      // クリック判定用の透明な太い線
+      const hitLine = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+      );
+      hitLine.setAttribute("x1", String(startX));
+      hitLine.setAttribute("y1", String(startY));
+      hitLine.setAttribute("x2", String(endX));
+      hitLine.setAttribute("y2", String(endY));
+
+      hitLine.setAttribute("stroke", "transparent");
+      hitLine.setAttribute("stroke-width", "14");
+      hitLine.style.pointerEvents = "stroke";
+      hitLine.style.cursor = "pointer";
+
+      hitLine.addEventListener("click", (event) => {
+        event.stopPropagation();
+        this.selectedConnection = connection;
+        console.log("線が選択されたよ！");
+      });
+
+      this.svg.appendChild(hitLine);
+
+
+
+      line.setAttribute("x1", String(startX));
+      line.setAttribute("y1", String(startY));
+      line.setAttribute("x2", String(endX));
+      line.setAttribute("y2", String(endY));
+
+      line.setAttribute("stroke", "#d6f9ff");
+      line.setAttribute("stroke-width", "1.5");
+      line.setAttribute("opacity", "0.7");
+      line.style.pointerEvents = "stroke";
+      line.style.cursor = "pointer";
+
+
+      this.svg.appendChild(line);
+    }
   }
 
   private clearSelectedTask(): void {
@@ -302,7 +444,8 @@ class List extends UIComponent<HTMLDivElement>{
       title,
       this.removeTask.bind(this),
       () => this.isConnectMode,
-      this.selectTask.bind(this)
+      this.selectTask.bind(this),
+      () => this.drawConnections()
     );
 
    //Listの配列に入れる
