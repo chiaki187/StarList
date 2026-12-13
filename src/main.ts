@@ -102,7 +102,7 @@ class Task  extends UIComponent<HTMLDivElement>{
     let offsetY = 0;
 
     this.element.addEventListener("pointerdown", (e: PointerEvent) => {
-
+      
 
       // 左クリック以外は無視
       if (e.button !== 0) return;
@@ -292,6 +292,15 @@ class List extends UIComponent<HTMLDivElement>{
     this.element.addEventListener("click", (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
+      // 星をクリックした場合
+      if (target.closest(".task-flex")) {
+        if (this.selectedConnection !== null) {
+          this.selectedConnection = null;
+          this.drawConnections();
+        }
+        return;
+      }
+
       // タスクや接続モードボタンのクリックでは解除しない
       if (
         target.closest(".task-flex") ||
@@ -302,6 +311,15 @@ class List extends UIComponent<HTMLDivElement>{
 
       this.clearSelectedTask();
     });
+
+    // SVG内の空白や別の線をクリックしたときに選択解除
+    this.svg.addEventListener("click", (event) => {
+      if (this.selectedConnection === null) return;
+
+      this.selectedConnection = null;
+      this.drawConnections();
+    });
+
   }
 
   private selectTask(task: Task): void {
@@ -408,6 +426,7 @@ class List extends UIComponent<HTMLDivElement>{
       hitLine.addEventListener("click", (event) => {
         event.stopPropagation();
         this.selectedConnection = connection;
+        this.drawConnections();
         console.log("線が選択されたよ！");
       });
 
@@ -428,6 +447,60 @@ class List extends UIComponent<HTMLDivElement>{
 
 
       this.svg.appendChild(line);
+
+
+      // 選択中の線なら削除ボタンを表示
+      if (this.selectedConnection === connection) {
+        // 線の中央座標
+        const centerX = (startX + endX) / 2;
+        const centerY = (startY + endY) / 2;
+
+        // 削除ボタンの円
+        const button = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "circle"
+        );
+
+        button.setAttribute("cx", String(centerX));
+        button.setAttribute("cy", String(centerY));
+        button.setAttribute("r", "11");
+        button.setAttribute("fill", "#172b3d");
+        button.setAttribute("stroke", "#E88B91");
+        button.setAttribute("stroke-width", "1.5");
+        button.style.cursor = "pointer";
+
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          // 接続情報から対象の線を削除
+          this.connections = this.connections.filter(
+            item => item !== connection
+          );
+          // 選択状態を解除
+          this.selectedConnection = null;
+          // 線を再描画
+          this.drawConnections();
+        });
+
+        this.svg.appendChild(button);
+
+        // ×マーク
+        const cross = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "text"
+        );
+
+        cross.setAttribute("x", String(centerX));
+        cross.setAttribute("y", String(centerY));
+        cross.setAttribute("text-anchor", "middle");
+        cross.setAttribute("dominant-baseline", "central");
+        cross.setAttribute("fill", "#E88B91");
+        cross.setAttribute("font-size", "15");
+        cross.textContent = "×";
+
+        cross.style.pointerEvents = "none";
+
+        this.svg.appendChild(cross);
+      }
     }
   }
 
