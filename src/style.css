@@ -508,6 +508,10 @@ ul {
   display: none;
 }
 
+.task-flex:has(.task-menu:not(.hidden)) {
+  z-index: 100;
+}
+
 /* メニュー内のボタン */
 .task-menu button {
   border: none;
