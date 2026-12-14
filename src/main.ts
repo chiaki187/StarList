@@ -376,8 +376,11 @@ class List extends UIComponent<HTMLDivElement>{
     this.svg.innerHTML = "";
 
     for (const connection of this.connections) {
-      const fromRect = connection.from.element.getBoundingClientRect();
-      const toRect = connection.to.element.getBoundingClientRect();
+      const fromStar = connection.from.element.querySelector(".task-star")!;
+      const toStar = connection.to.element.querySelector(".task-star")!;
+
+      const fromRect = fromStar.getBoundingClientRect();
+      const toRect = toStar.getBoundingClientRect(); 
       const containerRect = this.svg.getBoundingClientRect();
 
       // 星の中心座標
