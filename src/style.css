@@ -25,6 +25,8 @@
   box-sizing: border-box;
 }
 
+
+
 body {
   margin: 0;
   padding: 0;
@@ -60,7 +62,8 @@ h1, h2, h3 {
 ========================= */
 .app-layout {
   display: flex;
-  min-height: 200vh;
+  min-height: 100vh;
+  height: auto;
 }
 
 /* 左サイドバー */
@@ -77,6 +80,7 @@ h1, h2, h3 {
   flex: 1;
   min-width: 0;
   background: rgb(0, 0, 0);
+  min-height: 100vh;
 }
 
 /* 右サイドバー */
@@ -158,12 +162,13 @@ h1, h2, h3 {
 ========================= */
 .list-container {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
+  display: block;
   width: 100%;
-  min-height: 100dvh;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
   background: transparent;
+  box-sizing: border-box;
 }
 
 /* =========================
@@ -751,4 +756,67 @@ ul {
   filter:
     drop-shadow(0 0 5px #ffffff)
     drop-shadow(0 0 12px #a9c7ff);
+}
+
+
+
+/* ==============================
+   ページ全体のスクロール設定
+============================== */
+
+html,
+body {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  margin: 0;
+}
+
+/* アプリ全体 */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+}
+
+/* 中央のメイン画面 */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+}
+
+/* タスクリスト */
+.tasks {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  background: transparent;
+}
+
+/* リスト */
+.list-color {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+}
+
+/* 星を配置する領域 */
+.list-container {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  height: auto;
+  flex-grow: 0;
+  overflow: visible;
+  background: transparent;
 }

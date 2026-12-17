@@ -85,15 +85,21 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.deleteBtn.addEventListener("click",this.delete.bind(this));
   }
 
-  public updatePosition(containerRect:DOMRect,rect:DOMRect){
-    if(this.x>=0 && this.x<=containerRect.width-rect.width && this.y>=0 && this.y<=containerRect.height-rect.height){
-      this.element.style.left=`${this.x}px`;
-      this.element.style.top = `${this.y}px`;
+  
+public updatePosition(containerRect: DOMRect, rect: DOMRect) {
+  if (
+    this.x >= 0 &&
+    this.x <= containerRect.width - rect.width &&
+    this.y >= 0
+  ) {
+    this.element.style.left = `${this.x}px`;
+    this.element.style.top = `${this.y}px`;
 
-      // 星の位置が変わったことをListに知らせる
-      this.onPositionChange();
-    }
+    // 星の位置が変わったことをListに知らせる
+    this.onPositionChange();
   }
+}
+
 
 
 
@@ -513,6 +519,42 @@ class List extends UIComponent<HTMLDivElement>{
   }
 
 
+  private updateCanvasHeight(): void {
+    const container = this.element.querySelector(
+      ".list-container"
+    ) as HTMLElement;
+
+    if (!container) return;
+
+    // 最低でも画面1画面分の高さを確保
+    const minHeight = window.innerHeight;
+
+    // 星の一番下の位置を調べる
+    let maxBottom = 0;
+
+    for (const task of this.tasks) {
+      const bottom = task.y + task.element.offsetHeight;
+
+      if (bottom > maxBottom) {
+        maxBottom = bottom;
+      }
+    }
+
+    // 星の下に余白を追加
+    const bottomMargin = 120;
+
+    // 必要なキャンバスの高さ
+    const newHeight = Math.max(
+      minHeight,
+      maxBottom + bottomMargin
+    );
+
+    container.style.boxSizing = "border-box";
+    container.style.height = `${newHeight}px`;
+  }
+
+
+
 
   addTask(title:string):void{
    //確認用の処理
@@ -521,7 +563,10 @@ class List extends UIComponent<HTMLDivElement>{
       this.removeTask.bind(this),
       () => this.isConnectMode,
       this.selectTask.bind(this),
-      () => this.drawConnections()
+      () => {
+        this.updateCanvasHeight();
+        this.drawConnections();
+      }
     );
 
    //Listの配列に入れる
@@ -530,6 +575,7 @@ class List extends UIComponent<HTMLDivElement>{
    //画面に追加する
    const ul=this.element.querySelector(".list-container")!;
    ul.appendChild(task.element);
+   this.updateCanvasHeight();
   }
 
   removeTask(task:Task):void{
@@ -552,8 +598,11 @@ class List extends UIComponent<HTMLDivElement>{
     // 画面から星を削除
     task.element.remove();
 
+    // キャンバスの高さを再計算
+    this.updateCanvasHeight();
+
     // 残った接続線を描き直す
-    this.drawConnections();                  //見た目削除
+    this.drawConnections();
   }
 
 
