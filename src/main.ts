@@ -699,36 +699,9 @@ class TaskForm {
 
 
 
-//星の形を作る
-const MakeStar=():void=>{
-  const svg = document.getElementById("svg")!;
-  const cx = 250;
-  const cy = 250;
-  const outerR = 8;
-  const innerR = 3;
-  const points = 8;
-  let path = "";
 
-  for (let i = 0; i <= points; i++) {
-    const angle = (i * Math.PI * 2) / points - Math.PI / 2;
-    const r = i % 2 === 0 ? outerR : innerR;
 
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
 
-    path += i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
-  }
-  
-  const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  el.setAttribute("d", path);
-  el.setAttribute("stroke", "#ffffdb");
-  el.setAttribute("stroke-width", "2");
-  el.setAttribute("fill", "#ffffdb");
-  svg.appendChild(el);
-
-}
-
-MakeStar();
 const project = new Project();
 new ListForm(project);
 new TaskForm(project);

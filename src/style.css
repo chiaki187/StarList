@@ -38,6 +38,7 @@ body {
 }
 
 h1, h2, h3 {
+  margin-left:1rem;
   color: var(--text-main);
   font-weight: 500;
 }
