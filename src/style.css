@@ -820,3 +820,40 @@ body {
   overflow: visible;
   background: transparent;
 }
+
+
+.task-edit-input {
+  width: 150px;
+  padding: 3px 6px;
+  border: 1px solid #62d7eb;
+  border-radius: 4px;
+  outline: none;
+
+  background: #080d18;
+  color: #e8f1f7;
+
+  font-family: inherit;
+  font-size: inherit;
+}
+
+
+
+/* 編集モード */
+.task-sidebar.edit-mode h2 {
+  color: #c4b5fd;
+}
+
+.task-sidebar.edit-mode .task-form-title {
+  border: 1px solid #a78bfa;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
+}
+
+.task-sidebar.edit-mode .task-form-btn {
+  background: #a78bfa;
+  color: #030711;
+  border-color: #a78bfa
+}
+
+.task-sidebar.edit-mode .task-form-btn:hover {
+  background: #c4b5fd;
+}

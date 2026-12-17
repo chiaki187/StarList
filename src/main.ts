@@ -29,6 +29,7 @@ class Task  extends UIComponent<HTMLDivElement>{
   y:number;
   status:Status;
   checkBtn:HTMLButtonElement;
+  editBtn: HTMLButtonElement;
   deleteBtn:HTMLButtonElement;
   taskMenu: HTMLDivElement;
   private onDelete: (task: Task) => void;
@@ -49,6 +50,7 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.x=0;
     this.y=0;
     this.checkBtn=this.element.querySelector(".check-btn")!;
+    this.editBtn = this.element.querySelector(".edit-btn")!;
     this.deleteBtn=this.element.querySelector(".delete-btn")!;
     this.taskMenu=this.element.querySelector(".task-menu")!;
     this.onDelete=onDelete;
@@ -75,14 +77,40 @@ class Task  extends UIComponent<HTMLDivElement>{
   }
 
   setup(){
-    //リストの名前とかを設定
-    this.element.querySelector(".task-title")!.textContent=this.title;
-    this.element.querySelector(".task-title")!.id=this.title;
+      //リストの名前とかを設定
+      this.element.querySelector(".task-title")!.textContent=this.title;
+      this.element.querySelector(".task-title")!.id=this.title;
+    }
+
+    public updateTitle(newTitle: string): void {
+    this.title = newTitle;
+
+    const titleElement = this.element.querySelector(
+      ".task-title"
+    ) as HTMLDivElement;
+
+    titleElement.textContent = newTitle;
+    titleElement.id = newTitle;
   }
 
-  private event(){
-    this.checkBtn.addEventListener("click",this.check.bind(this));
-    this.deleteBtn.addEventListener("click",this.delete.bind(this));
+  private event() {
+    this.checkBtn.addEventListener("click", this.check.bind(this));
+    this.deleteBtn.addEventListener("click", this.delete.bind(this));
+
+    // 編集ボタン
+    this.editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      // TaskFormに編集対象のタスクを知らせる
+      document.dispatchEvent(
+        new CustomEvent("task-edit", {
+          detail: this
+        })
+      );
+
+      // メニューを閉じる
+      this.taskMenu.classList.add("hidden");
+    });
   }
 
   
@@ -211,9 +239,14 @@ public updatePosition(containerRect: DOMRect, rect: DOMRect) {
     console.log(tasks.length);
     this.moveStatus();
   }
+
+
+
+
   private delete(){
     this.onDelete(this);
   }
+  
 
   private moveStatus(){
     if(this.status=="stop"){
@@ -715,33 +748,90 @@ class ListForm {
 
 
 
+
 class TaskForm {
   project: Project;
   form: HTMLFormElement;
   formTitle: HTMLInputElement;
+  editingTask: Task | null = null;
+
+  formHeading: HTMLElement;
+  formBtn: HTMLButtonElement;
 
   constructor(project: Project) {
     this.project = project;
+
     this.form = document.querySelector(".task-form")!;
     this.formTitle = document.querySelector(".task-form-title")!;
-    this.event(); // 追加
+    this.formHeading = document.querySelector(".task-sidebar h2")!;
+    this.formBtn = document.querySelector(".task-form-btn")!;
+
+    this.event();
   }
 
   private event(): void {
+    // フォーム送信
     this.form.addEventListener("submit", this.submit.bind(this));
+
+    // Taskから編集開始の通知を受け取る
+    document.addEventListener("task-edit", (event) => {
+      const customEvent = event as CustomEvent<Task>;
+      this.startEdit(customEvent.detail);
+    });
+  }
+
+  // 編集モードに切り替える
+  private startEdit(task: Task): void {
+    this.editingTask = task;
+    this.formTitle.value = task.title;
+
+    this.formHeading.textContent = "タスクを編集";
+    this.formBtn.textContent = "更新";
+
+    document.querySelector(".task-sidebar")!
+      .classList.add("edit-mode");
+
+    this.formTitle.focus();
+    this.formTitle.select();
   }
 
   private submit(event: Event): void {
     event.preventDefault();
 
+    const title = this.formTitle.value.trim();
+
+    if (title === "") return;
+
+    // 編集モードの場合
+    if (this.editingTask !== null) {
+      this.editingTask.updateTitle(title);
+
+      this.editingTask = null;
+      this.resetForm();
+
+      return;
+    }
+
+    // 追加モードの場合
     const selectedList = this.project.selectedList;
 
     if (selectedList === null) {
       return;
     }
 
-    selectedList.addTask(this.formTitle.value);
+    selectedList.addTask(title);
+
+    this.resetForm();
+  }
+
+  // フォームを追加モードに戻す
+  private resetForm(): void {
     this.formTitle.value = "";
+    this.formHeading.textContent = "タスク追加";
+    this.formBtn.textContent = "＋";
+
+    document.querySelector(".task-sidebar")!
+      .classList.remove("edit-mode");
   }
 }
 
