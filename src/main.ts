@@ -32,6 +32,7 @@ class Task  extends UIComponent<HTMLDivElement>{
   editBtn: HTMLButtonElement;
   deleteBtn:HTMLButtonElement;
   taskMenu: HTMLDivElement;
+  private stopBtn: HTMLButtonElement;
   private onDelete: (task: Task) => void;
   private isConnectMode: () => boolean;
   private onTaskClick: (task: Task) => void;
@@ -49,6 +50,7 @@ class Task  extends UIComponent<HTMLDivElement>{
     this.status="todo";
     this.x=0;
     this.y=0;
+    this.stopBtn = this.element.querySelector(".stop-btn")!;
     this.checkBtn=this.element.querySelector(".check-btn")!;
     this.editBtn = this.element.querySelector(".edit-btn")!;
     this.deleteBtn=this.element.querySelector(".delete-btn")!;
@@ -96,6 +98,20 @@ class Task  extends UIComponent<HTMLDivElement>{
   private event() {
     this.checkBtn.addEventListener("click", this.check.bind(this));
     this.deleteBtn.addEventListener("click", this.delete.bind(this));
+
+    // 一時停止・再開
+    this.stopBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      if (this.status === "stop") {
+        this.status = "todo";
+      } else if (this.status === "todo") {
+        this.status = "stop";
+      }
+
+      this.moveStatus();
+    });
+
 
     // 編集ボタン
     this.editBtn.addEventListener("click", (e) => {
@@ -246,6 +262,7 @@ public updatePosition(containerRect: DOMRect, rect: DOMRect) {
   private delete(){
     this.onDelete(this);
   }
+  
   
 
   private moveStatus(){
