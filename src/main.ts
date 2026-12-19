@@ -369,7 +369,7 @@ class List extends UIComponent<HTMLDivElement>{
     });
 
     // SVG内の空白や別の線をクリックしたときに選択解除
-    this.svg.addEventListener("click", (event) => {
+    this.svg.addEventListener("click", () => {
       if (this.selectedConnection === null) return;
 
       this.selectedConnection = null;
