@@ -459,101 +459,100 @@ class List extends UIComponent<HTMLDivElement>{
   }
 
 
-// プロジェクト完了アニメーション
-private playCompletionAnimation(): void {
 
-  // 前回の演出をリセット
-  this.element.classList.remove("project-completed");
-  this.element.classList.add("project-completing");
+  // プロジェクト完了アニメーション
+  private playCompletionAnimation(): void {
 
-  // 以前の発光状態を解除
-  this.tasks.forEach(task => {
-    task.element.classList.remove("last-completed");
-  });
+    // 前回の演出をリセット
+    this.element.classList.remove("project-completed");
+    this.element.classList.add("project-completing");
 
-  // 前回の暗転レイヤーが残っていたら削除
-  this.element.querySelector(".completion-darkness")?.remove();
-
-  // 黒いレイヤーを生成
-  const darkness = document.createElement("div");
-  darkness.classList.add("completion-darkness");
-
-  this.element.querySelector(".task-display")?.appendChild(darkness);
-
-  // 最後に完了したタスクを取得
-  const lastCompletedTask = this.tasks
-    .filter(task => task.status === "done")
-    .at(-1);
-
-  // 最後に完了したタスク以外を取得し、下から順に並べる
-  const completedTasks = this.tasks
-    .filter(task =>
-      task.status === "done" && task !== lastCompletedTask
-    )
-    .sort((a, b) => b.y - a.y);
-
-  // 同じ高さのタスクをグループ化
-  const completedGroups: Task[][] = [];
-  const heightTolerance = 10;
-
-  completedTasks.forEach(task => {
-    const group = completedGroups.find(
-      group => Math.abs(group[0].y - task.y) <= heightTolerance
-    );
-
-    if (group) {
-      group.push(task);
-    } else {
-      completedGroups.push([task]);
-    }
-  });
-
-  // 最後に完了した星を最初に光らせる
-  const startDelay = 1000;
-
-  setTimeout(() => {
-    lastCompletedTask?.element.classList.add("last-completed");
-  }, startDelay);
-
-  // 残りの星を下から順番に光らせる
-  const groupStartDelay = 2500;
-  const groupInterval = 250;
-
-  completedGroups.forEach((group, index) => {
-    setTimeout(() => {
-      group.forEach(task => {
-        task.element.classList.add("last-completed");
-      });
-    }, groupStartDelay + index * groupInterval);
-  });
-
-  // 最後の星のアニメーションが終わる時間を計算
-  const totalDuration = Math.max(
-    4000,
-    groupStartDelay +
-      Math.max(0, completedGroups.length - 1) * groupInterval +
-      1200
-  );
-
-  setTimeout(() => {
-
-    // 完了状態に移行
-    this.element.classList.remove("project-completing");
-    this.element.classList.add("project-completed");
-
-    // 暗転レイヤーを削除
-    setTimeout(() => {
-      this.element.querySelector(".completion-darkness")?.remove();
-    }, 1500);
-
-
-    // 一時的な発光クラスを解除
+    // 以前の発光状態を解除
     this.tasks.forEach(task => {
       task.element.classList.remove("last-completed");
     });
 
-  }, totalDuration);
-}
+    // 前回の暗転レイヤーが残っていたら削除
+    this.element.querySelector(".completion-darkness")?.remove();
+
+    // 黒いレイヤーを生成
+    const darkness = document.createElement("div");
+    darkness.classList.add("completion-darkness");
+
+    this.element.querySelector(".task-display")?.appendChild(darkness);
+
+    // 完了済みタスクを取得
+    const completedTasks = this.tasks
+      .filter(task => task.status === "done")
+      .sort((a, b) => {
+        const aRect = a.element.getBoundingClientRect();
+        const bRect = b.element.getBoundingClientRect();
+
+        // 画面下側にあるタスクを先にする
+        return bRect.bottom - aRect.bottom;
+      });
+
+    // 同じ高さのタスクをグループ化
+    const completedGroups: Task[][] = [];
+    const heightTolerance = 10;
+
+    completedTasks.forEach(task => {
+      const taskRect = task.element.getBoundingClientRect();
+
+      const group = completedGroups.find(group => {
+        const groupRect = group[0].element.getBoundingClientRect();
+
+        return Math.abs(
+          groupRect.bottom - taskRect.bottom
+        ) <= heightTolerance;
+      });
+
+      if (group) {
+        group.push(task);
+      } else {
+        completedGroups.push([task]);
+      }
+    });
+
+    // 最も下にあるグループを最初に光らせる
+    const startDelay = 1000;
+    const groupInterval = 250;
+
+    completedGroups.forEach((group, index) => {
+      setTimeout(() => {
+        group.forEach(task => {
+          task.element.classList.add("last-completed");
+        });
+      }, startDelay + index * groupInterval);
+    });
+
+    // 最後の星のアニメーションが終わる時間を計算
+    const totalDuration = Math.max(
+      4000,
+      startDelay +
+        Math.max(0, completedGroups.length - 1) * groupInterval +
+        1200
+    );
+
+    setTimeout(() => {
+
+      // 完了状態に移行
+      this.element.classList.remove("project-completing");
+      this.element.classList.add("project-completed");
+
+      // 暗転レイヤーを削除
+      setTimeout(() => {
+        this.element.querySelector(".completion-darkness")?.remove();
+      }, 1500);
+
+      // 一時的な発光クラスを解除
+      this.tasks.forEach(task => {
+        task.element.classList.remove("last-completed");
+      });
+
+    }, totalDuration);
+  }
+
 
 
 
