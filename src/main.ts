@@ -329,8 +329,8 @@ class List extends UIComponent<HTMLDivElement>{
     this.svg.style.top = "0";
     this.svg.style.left = "0";
     this.svg.style.overflow = "visible";
-    this.svg.style.pointerEvents = "auto";
-    this.svg.style.zIndex = "0";
+    this.svg.style.pointerEvents = "none";
+    this.svg.style.zIndex = "2";
     
 
     container.appendChild(this.svg);
@@ -408,6 +408,10 @@ class List extends UIComponent<HTMLDivElement>{
         this.isCompleted = false;
         this.element.classList.remove("project-completing");
         this.element.classList.remove("project-completed");
+        // 背景の星空を削除
+        this.element.querySelector(".star-field")?.remove();
+        // 完了演出用のクラスを解除
+        this.element.classList.remove("project-completing");
         this.updateCompleteButton();
         return;
       }
@@ -460,6 +464,7 @@ class List extends UIComponent<HTMLDivElement>{
 
 
 
+  
   // プロジェクト完了アニメーション
   private playCompletionAnimation(): void {
 
@@ -479,7 +484,7 @@ class List extends UIComponent<HTMLDivElement>{
     const darkness = document.createElement("div");
     darkness.classList.add("completion-darkness");
 
-    this.element.querySelector(".task-display")?.appendChild(darkness);
+    this.element.querySelector(".list-container")?.appendChild(darkness);
 
     // 完了済みタスクを取得
     const completedTasks = this.tasks
@@ -487,8 +492,6 @@ class List extends UIComponent<HTMLDivElement>{
       .sort((a, b) => {
         const aRect = a.element.getBoundingClientRect();
         const bRect = b.element.getBoundingClientRect();
-
-        // 画面下側にあるタスクを先にする
         return bRect.bottom - aRect.bottom;
       });
 
@@ -514,7 +517,7 @@ class List extends UIComponent<HTMLDivElement>{
       }
     });
 
-    // 最も下にあるグループを最初に光らせる
+    // 下から順番に星を光らせる
     const startDelay = 1000;
     const groupInterval = 250;
 
@@ -526,7 +529,7 @@ class List extends UIComponent<HTMLDivElement>{
       }, startDelay + index * groupInterval);
     });
 
-    // 最後の星のアニメーションが終わる時間を計算
+    // 最後の星の発光が終わる時間
     const totalDuration = Math.max(
       4000,
       startDelay +
@@ -536,22 +539,54 @@ class List extends UIComponent<HTMLDivElement>{
 
     setTimeout(() => {
 
-      // 完了状態に移行
+      // ① 背景の星々を生成
+      this.createStarField();
+
+      // ② 完了状態に移行
       this.element.classList.remove("project-completing");
       this.element.classList.add("project-completed");
 
-      // 暗転レイヤーを削除
-      setTimeout(() => {
-        this.element.querySelector(".completion-darkness")?.remove();
-      }, 1500);
+      // ③ 暗転レイヤーをゆっくり解除
+      const darkness = this.element.querySelector(
+        ".completion-darkness"
+      ) as HTMLElement | null;
 
-      // 一時的な発光クラスを解除
-      this.tasks.forEach(task => {
-        task.element.classList.remove("last-completed");
-      });
+      if (darkness) {
+
+        // CSSアニメーションを停止
+        darkness.style.animation = "none";
+
+        // 暗転状態を明示的に設定
+        darkness.style.opacity = "1";
+
+        // 変化に4秒かける
+        darkness.style.transition =
+          "opacity 4s cubic-bezier(0.42, 0, 0.58, 1)";
+
+        // ブラウザに現在の状態を認識させる
+        darkness.getBoundingClientRect();
+
+        // 2回目の描画タイミングで透明にする
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            darkness.style.opacity = "0";
+          });
+        });
+
+        // 4秒後に削除
+        setTimeout(() => {
+          darkness.remove();
+            // 発光クラスを解除
+          this.tasks.forEach(task => {
+            task.element.classList.remove("last-completed");
+          });
+        }, 4000);
+
+      }
 
     }, totalDuration);
   }
+
 
 
 
