@@ -296,12 +296,14 @@ class List extends UIComponent<HTMLDivElement>{
   title:string;
   descrip:string;
   tasks:Task[];
+  isCompleted: boolean;
 
   constructor(title:string,descrip:string){
     super("#task-list-template");
     this.title=title;
     this.descrip=descrip;
     this.tasks=[];
+    this.isCompleted = false;
     this.setup();
   }
   setup(){
@@ -376,6 +378,82 @@ class List extends UIComponent<HTMLDivElement>{
       this.drawConnections();
     });
 
+
+    // プロジェクト完了ボタン
+    const completeBtn = this.element.querySelector(
+      ".project-complete-btn"
+    ) as HTMLButtonElement;
+
+    completeBtn.addEventListener("click", () => {
+
+      // タスクが一つもない場合
+      if (this.tasks.length === 0) {
+        alert("まずはタスクを追加しましょう！");
+        return;
+      }
+
+      // 未完了タスクの数を調べる
+      const unfinishedCount = this.tasks.filter(
+        task => task.status !== "done"
+      ).length;
+
+      // すでに完了している場合
+      if (this.isCompleted) {
+        const confirmed = confirm(
+          "プロジェクトの完了状態を解除しますか？"
+        );
+
+        if (!confirmed) return;
+
+        this.isCompleted = false;
+        this.updateCompleteButton();
+        return;
+      }
+
+      // 未完了タスクが残っている場合
+      if (unfinishedCount > 0) {
+        const confirmed = confirm(
+          `まだ完了していないタスクが${unfinishedCount}個あります。\nそれでもプロジェクトを完了しますか？`
+        );
+
+        if (!confirmed) return;
+      }
+
+      // 完了状態にする
+      this.isCompleted = true;
+      this.updateCompleteButton();
+    });
+
+    // 最初の表示を設定
+    this.updateCompleteButton();
+    
+  }
+
+  // 完了ボタンの表示を更新する
+  private updateCompleteButton(): void {
+    const completeBtn = this.element.querySelector(
+      ".project-complete-btn"
+    ) as HTMLButtonElement;
+
+    const message = this.element.querySelector(
+      ".project-complete-message"
+    ) as HTMLParagraphElement;
+
+    if (this.isCompleted) {
+      // 完了済みの場合
+      completeBtn.textContent = "✓ プロジェクト完了！";
+      completeBtn.classList.add("completed");
+
+      message.textContent =
+        "このプロジェクトの道のりを振り返ってみましょう";
+    } else {
+      // 未完了の場合
+      completeBtn.textContent = "✧ プロジェクトを完了する";
+      completeBtn.classList.remove("completed");
+
+      message.textContent =
+        "タスクを振り返り、プロジェクトを完了しましょう";
+    }
   }
 
   private selectTask(task: Task): void {

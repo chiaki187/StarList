@@ -275,6 +275,40 @@ button:active {
   margin-left: auto;
 }
 
+/*プロジェクト完了ボタン*/
+.project-complete-area {
+  position: fixed;
+  left: 10rem;
+  right: 15rem;
+  bottom: 0rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+
+  z-index: 200;
+}
+
+.project-complete-btn {
+  width: 100%;
+  padding: 0.8rem;
+
+  color: var(--accent);
+  background: rgba(98, 215, 235, 0.08);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+
+  font-size: 0.9rem;
+  letter-spacing: 0.05rem;
+}
+
+.project-complete-message {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 0.75rem;
+}
+
 
 /* タイトル・説明・ボタン */
 .list-header {
