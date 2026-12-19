@@ -961,35 +961,102 @@ body {
   opacity: 0.8;
 }
 
-/* 完了した星だけを発光させる */
-.tasks.project-completing .li-done .task-star {
-  animation: star-awaken 3s ease-in-out;
+/* 暗転レイヤー */
+.completion-darkness {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+
+  animation: darkness-in 0.5s ease forwards;
 }
 
-.tasks.project-completed .li-done .task-star {
-  filter:
-    drop-shadow(0 0 5px #ffffff)
-    drop-shadow(0 0 12px #62d7eb)
-    drop-shadow(0 0 24px #62d7eb);
-}
-
-/* 星がゆっくり輝く */
-@keyframes star-awaken {
-  0% {
-    filter: brightness(1);
+@keyframes darkness-in {
+  from {
+    opacity: 0;
   }
 
-  40% {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 暗転レイヤーより手前に出す星 */
+.tasks.project-completing .last-completed {
+  z-index: 3;
+}
+
+/* 解放される星 */
+.last-completed .task-star {
+  animation: star-fade-out 1.5s ease-in-out 0.5s forwards;
+}
+
+@keyframes star-awaken {
+
+  45% {
     filter:
-      brightness(2)
-      drop-shadow(0 0 10px #ffffff)
-      drop-shadow(0 0 25px #62d7eb);
+      drop-shadow(0 0 5px #ffffff)
+      drop-shadow(0 0 15px #62d7eb)
+      drop-shadow(0 0 30px #62d7eb);
   }
 
   100% {
     filter:
-      brightness(1.4)
       drop-shadow(0 0 5px #ffffff)
-      drop-shadow(0 0 15px #62d7eb);
+      drop-shadow(0 0 12px #62d7eb)
+      drop-shadow(0 0 24px #62d7eb);
   }
+}
+
+
+/* 最後に完了したタスクの星 */
+.last-completed .task-star {
+  animation: star-awaken 1s ease-in-out forwards;
+}
+
+@keyframes star-awaken {
+  0% {
+    filter: none;
+  }
+
+  100% {
+    filter:
+      drop-shadow(0 0 5px #ffffff)
+      drop-shadow(0 0 12px #62d7eb)
+      drop-shadow(0 0 24px #62d7eb);
+  }
+}
+
+
+
+.connection-glow-line {
+  opacity: 0;
+}
+
+.project-completing .connection-glow-line,
+.project-completed .connection-glow-line {
+  animation: connection-awaken 1.2s ease-out forwards;
+}
+
+@keyframes connection-awaken {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.75;
+    filter: drop-shadow(0 0 3px rgba(98, 215, 235, 0.5));
+  }
+}
+
+
+
+
+/* 通常時の接続線 */
+.connection-base-line {
+  opacity: 0.7;
+  transition: opacity 0.5s ease;
+}
+
+/* 完了演出で暗転したら通常の線を消す */
+.project-completing .connection-base-line {
+  opacity: 0;
 }

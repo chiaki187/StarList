@@ -428,9 +428,7 @@ class List extends UIComponent<HTMLDivElement>{
     });
 
     // 最初の表示を設定
-    this.updateCompleteButton();
-    this.createStarField();
-    
+    this.updateCompleteButton();    
   }
 
   // 完了ボタンの表示を更新する
@@ -460,18 +458,105 @@ class List extends UIComponent<HTMLDivElement>{
     }
   }
 
-  // プロジェクト完了アニメーション
-  private playCompletionAnimation(): void {
-    // アニメーション開始
-    this.element.classList.remove("project-completed");
-    this.element.classList.add("project-completing");
 
-    // 4秒後に完了状態へ移行
+// プロジェクト完了アニメーション
+private playCompletionAnimation(): void {
+
+  // 前回の演出をリセット
+  this.element.classList.remove("project-completed");
+  this.element.classList.add("project-completing");
+
+  // 以前の発光状態を解除
+  this.tasks.forEach(task => {
+    task.element.classList.remove("last-completed");
+  });
+
+  // 前回の暗転レイヤーが残っていたら削除
+  this.element.querySelector(".completion-darkness")?.remove();
+
+  // 黒いレイヤーを生成
+  const darkness = document.createElement("div");
+  darkness.classList.add("completion-darkness");
+
+  this.element.querySelector(".task-display")?.appendChild(darkness);
+
+  // 最後に完了したタスクを取得
+  const lastCompletedTask = this.tasks
+    .filter(task => task.status === "done")
+    .at(-1);
+
+  // 最後に完了したタスク以外を取得し、下から順に並べる
+  const completedTasks = this.tasks
+    .filter(task =>
+      task.status === "done" && task !== lastCompletedTask
+    )
+    .sort((a, b) => b.y - a.y);
+
+  // 同じ高さのタスクをグループ化
+  const completedGroups: Task[][] = [];
+  const heightTolerance = 10;
+
+  completedTasks.forEach(task => {
+    const group = completedGroups.find(
+      group => Math.abs(group[0].y - task.y) <= heightTolerance
+    );
+
+    if (group) {
+      group.push(task);
+    } else {
+      completedGroups.push([task]);
+    }
+  });
+
+  // 最後に完了した星を最初に光らせる
+  const startDelay = 1000;
+
+  setTimeout(() => {
+    lastCompletedTask?.element.classList.add("last-completed");
+  }, startDelay);
+
+  // 残りの星を下から順番に光らせる
+  const groupStartDelay = 2500;
+  const groupInterval = 250;
+
+  completedGroups.forEach((group, index) => {
     setTimeout(() => {
-      this.element.classList.remove("project-completing");
-      this.element.classList.add("project-completed");
-    }, 4000);
-  }
+      group.forEach(task => {
+        task.element.classList.add("last-completed");
+      });
+    }, groupStartDelay + index * groupInterval);
+  });
+
+  // 最後の星のアニメーションが終わる時間を計算
+  const totalDuration = Math.max(
+    4000,
+    groupStartDelay +
+      Math.max(0, completedGroups.length - 1) * groupInterval +
+      1200
+  );
+
+  setTimeout(() => {
+
+    // 完了状態に移行
+    this.element.classList.remove("project-completing");
+    this.element.classList.add("project-completed");
+
+    // 暗転レイヤーを削除
+    setTimeout(() => {
+      this.element.querySelector(".completion-darkness")?.remove();
+    }, 1500);
+
+
+    // 一時的な発光クラスを解除
+    this.tasks.forEach(task => {
+      task.element.classList.remove("last-completed");
+    });
+
+  }, totalDuration);
+}
+
+
+
 
   private selectTask(task: Task): void {
     console.log("selectTaskが呼ばれたよ！");
@@ -519,36 +604,49 @@ class List extends UIComponent<HTMLDivElement>{
     to.element.classList.add("selected-star");
   }
 
-  //線を描画する
+  
+  // 線を描画する
   private drawConnections(): void {
+    
     if (!this.svg) return;
 
     // 古い線をいったん消す
     this.svg.innerHTML = "";
+
+    // 発光させる線の高さを取得
+    const lowerYPositions = this.connections.map(connection =>
+      Math.max(connection.from.y, connection.to.y)
+    );
+
+    // 下から上の順に並べる
+    const sortedYPositions = [...new Set(lowerYPositions)]
+      .sort((a, b) => b - a);
 
     for (const connection of this.connections) {
       const fromStar = connection.from.element.querySelector(".task-star")!;
       const toStar = connection.to.element.querySelector(".task-star")!;
 
       const fromRect = fromStar.getBoundingClientRect();
-      const toRect = toStar.getBoundingClientRect(); 
+      const toRect = toStar.getBoundingClientRect();
       const containerRect = this.svg.getBoundingClientRect();
 
       // 星の中心座標
-      const x1 = fromRect.left + toRect.width / 2 - containerRect.left;
+      const x1 = fromRect.left + fromRect.width / 2 - containerRect.left;
       const y1 = fromRect.top + fromRect.height / 2 - containerRect.top;
 
-      const x2 = toRect.left + toRect.width / 2- containerRect.left;
+      const x2 = toRect.left + toRect.width / 2 - containerRect.left;
       const y2 = toRect.top + toRect.height / 2 - containerRect.top;
 
-      //星の方向を決める
-      const dx=x2-x1;
-      const dy=y2-y1;
-      const distance=Math.hypot(dx, dy);
+      // 星の方向を決める
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const distance = Math.hypot(dx, dy);
 
-      const offset=25;
-      const unitX=dx/distance;
-      const unitY=dy/distance;
+      if (distance === 0) continue;
+
+      const offset = 25;
+      const unitX = dx / distance;
+      const unitY = dy / distance;
 
       const startX = x1 + unitX * offset;
       const startY = y1 + unitY * offset;
@@ -556,10 +654,17 @@ class List extends UIComponent<HTMLDivElement>{
       const endX = x2 - unitX * offset;
       const endY = y2 - unitY * offset;
 
+      // 画面下側の星を始点にする
+      const isFromLower = connection.from.y >= connection.to.y;
 
-      const line = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "line"
+      const glowStartX = isFromLower ? startX : endX;
+      const glowStartY = isFromLower ? startY : endY;
+      const glowEndX = isFromLower ? endX : startX;
+      const glowEndY = isFromLower ? endY : startY;
+
+      const glowDistance = Math.hypot(
+        glowEndX - glowStartX,
+        glowEndY - glowStartY
       );
 
       // クリック判定用の透明な太い線
@@ -567,6 +672,7 @@ class List extends UIComponent<HTMLDivElement>{
         "http://www.w3.org/2000/svg",
         "line"
       );
+
       hitLine.setAttribute("x1", String(startX));
       hitLine.setAttribute("y1", String(startY));
       hitLine.setAttribute("x2", String(endX));
@@ -586,7 +692,11 @@ class List extends UIComponent<HTMLDivElement>{
 
       this.svg.appendChild(hitLine);
 
-
+      // 通常の接続線
+      const line = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+      );
 
       line.setAttribute("x1", String(startX));
       line.setAttribute("y1", String(startY));
@@ -596,20 +706,49 @@ class List extends UIComponent<HTMLDivElement>{
       line.setAttribute("stroke", "#d6f9ff");
       line.setAttribute("stroke-width", "1.5");
       line.setAttribute("opacity", "0.7");
-      line.style.pointerEvents = "stroke";
-      line.style.cursor = "pointer";
-
+      line.style.pointerEvents = "none";
 
       this.svg.appendChild(line);
+      line.classList.add("connection-base-line");
 
+      // 発光用の線
+      const glowLine = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+      );
+
+      glowLine.classList.add("connection-glow-line");
+
+      glowLine.setAttribute("x1", String(glowStartX));
+      glowLine.setAttribute("y1", String(glowStartY));
+      glowLine.setAttribute("x2", String(glowEndX));
+      glowLine.setAttribute("y2", String(glowEndY));
+
+      glowLine.setAttribute("stroke", "#dcfaff");
+      glowLine.setAttribute("stroke-width", "3");
+      glowLine.setAttribute("stroke-linecap", "round");2
+      // 線の長さを使って、最初は見えない状態にする
+      glowLine.style.strokeDasharray = String(glowDistance);
+      glowLine.style.strokeDashoffset = String(glowDistance);
+      glowLine.style.pointerEvents = "none";
+
+      // 線の下端の高さから発光順を決める
+      const lowerY = Math.max(connection.from.y, connection.to.y);
+      const groupIndex = sortedYPositions.findIndex(
+        y => Math.abs(y - lowerY) < 10
+      );
+
+      // 星の発光に合わせて線の開始時間を設定
+      glowLine.style.animationDelay =
+        `${2500 + Math.max(0, groupIndex) * 250}ms`;
+
+      this.svg.appendChild(glowLine);
 
       // 選択中の線なら削除ボタンを表示
       if (this.selectedConnection === connection) {
-        // 線の中央座標
         const centerX = (startX + endX) / 2;
         const centerY = (startY + endY) / 2;
 
-        // 削除ボタンの円
         const button = document.createElementNS(
           "http://www.w3.org/2000/svg",
           "circle"
@@ -625,19 +764,17 @@ class List extends UIComponent<HTMLDivElement>{
 
         button.addEventListener("click", (event) => {
           event.stopPropagation();
-          // 接続情報から対象の線を削除
+
           this.connections = this.connections.filter(
             item => item !== connection
           );
-          // 選択状態を解除
+
           this.selectedConnection = null;
-          // 線を再描画
           this.drawConnections();
         });
 
         this.svg.appendChild(button);
 
-        // ×マーク
         const cross = document.createElementNS(
           "http://www.w3.org/2000/svg",
           "text"
@@ -650,13 +787,14 @@ class List extends UIComponent<HTMLDivElement>{
         cross.setAttribute("fill", "#E88B91");
         cross.setAttribute("font-size", "15");
         cross.textContent = "×";
-
         cross.style.pointerEvents = "none";
 
         this.svg.appendChild(cross);
       }
     }
+    
   }
+
 
   private clearSelectedTask(): void {
     this.selectedTask?.element.classList.remove("selected-star");
