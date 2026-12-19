@@ -406,6 +406,8 @@ class List extends UIComponent<HTMLDivElement>{
         if (!confirmed) return;
 
         this.isCompleted = false;
+        this.element.classList.remove("project-completing");
+        this.element.classList.remove("project-completed");
         this.updateCompleteButton();
         return;
       }
@@ -422,10 +424,12 @@ class List extends UIComponent<HTMLDivElement>{
       // 完了状態にする
       this.isCompleted = true;
       this.updateCompleteButton();
+      this.playCompletionAnimation();
     });
 
     // 最初の表示を設定
     this.updateCompleteButton();
+    this.createStarField();
     
   }
 
@@ -454,6 +458,19 @@ class List extends UIComponent<HTMLDivElement>{
       message.textContent =
         "タスクを振り返り、プロジェクトを完了しましょう";
     }
+  }
+
+  // プロジェクト完了アニメーション
+  private playCompletionAnimation(): void {
+    // アニメーション開始
+    this.element.classList.remove("project-completed");
+    this.element.classList.add("project-completing");
+
+    // 4秒後に完了状態へ移行
+    setTimeout(() => {
+      this.element.classList.remove("project-completing");
+      this.element.classList.add("project-completed");
+    }, 4000);
   }
 
   private selectTask(task: Task): void {
@@ -733,8 +750,64 @@ class List extends UIComponent<HTMLDivElement>{
     this.drawConnections();
   }
 
+  // 星空を生成する
+  private createStarField(): void {
+    const container = this.element.querySelector(
+      ".list-container"
+    ) as HTMLElement;
 
+    if (!container) {
+      console.error("list-containerが見つかりません");
+      return;
+    }
 
+    // すでに星空があれば重複して生成しない
+    if (container.querySelector(".star-field")) return;
+
+    const starField = document.createElement("div");
+    starField.classList.add("star-field");
+
+    const starCount = 650;
+
+    // 中心に集まりやすい乱数
+    const randomNormal = (): number => {
+      const u = Math.random();
+      const v = Math.random();
+
+      return Math.sqrt(-2 * Math.log(u)) *
+        Math.cos(2 * Math.PI * v);
+    };
+
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement("span");
+      star.classList.add("star-point");
+
+      let x: number;
+      let y: number;
+
+      do {
+        x = 50 + randomNormal() * 22;
+        y = 50 + randomNormal() * 22;
+      } while (x < 0 || x > 100 || y < 0 || y > 100);
+
+      const size = 0.6 + Math.random() * 0.8;
+      const opacity = 0.3 + Math.random() * 0.7;
+
+      star.style.left = `${x}%`;
+      star.style.top = `${y}%`;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.opacity = `${opacity}`;
+
+      starField.appendChild(star);
+    }
+
+    // 星空をタスク表示領域に追加
+    container.prepend(starField);
+
+    console.log("星空を生成しました", starField.children.length);
+  }
+  
 }
 
 class Project{
